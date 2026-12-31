@@ -3,190 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>离线批量改名小工具（双击即用 · 不上传文件）</title>
+  <title>批量改名工具 · 左庶长</title>
   <style>
     :root {
-      --bg: #f4f5f7;
+      --bg: #f5f5f3;
       --card: #ffffff;
       --ink: #111827;
+      --text: #374151;
       --muted: #6b7280;
-      --line: #e5e7eb;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: #f0fdfa;
-      --accent-border: #99f6e4;
-      --warn: #92400e;
-      --warn-bg: #fffbeb;
+      --line: #e5e5e0;
+      --btn: #1f2937;
+      --btn-hover: #111827;
+      --soft: #f9fafb;
+      --ok: #0f766e;
       --danger: #b91c1c;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: var(--bg);
-      color: var(--ink);
-      padding: 20px 14px 60px;
+      color: var(--text);
+      padding: 28px 16px 64px;
+      line-height: 1.5;
     }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    header {
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .topbar {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: baseline;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 18px;
     }
-    h1 { margin: 0; font-size: 22px; font-weight: 700; }
-    .sub { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
-    .badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--accent-border);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 12px;
-      font-weight: 600;
+    .topbar a {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
     }
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    @media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
-    .step-box {
-      background: #ffffff;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 12.5px;
-      line-height: 1.6;
-      color: #374151;
-    }
-    .step-num {
-      display: inline-block;
-      width: 20px;
-      height: 20px;
-      line-height: 20px;
-      text-align: center;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 12px;
-      margin-right: 6px;
-    }
+    .topbar a:hover { color: var(--ink); }
+    h1 { margin: 0; font-size: 21px; font-weight: 700; color: var(--ink); }
+    .sub { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 8px;
       padding: 18px 20px;
       margin-bottom: 14px;
     }
-    .card-title {
-      font-size: 14px;
-      font-weight: 700;
-      margin: 0 0 10px;
+    .card-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 8px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
     }
     .dropzone {
-      border: 2px dashed #cbd5e1;
-      border-radius: 8px;
-      padding: 18px;
+      border: 1.5px dashed #d1d5db;
+      border-radius: 7px;
+      padding: 20px 16px;
       text-align: center;
-      background: #fafafa;
+      background: var(--soft);
       transition: border-color 0.15s, background 0.15s;
     }
-    .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+    .dropzone.drag { border-color: var(--ink); background: #f3f4f6; }
+    .drop-title { font-size: 14px; color: var(--ink); font-weight: 500; }
+    .drop-hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
     button, .file-btn {
       appearance: none;
-      border: 1px solid var(--line);
+      border: 1px solid #d1d5db;
       background: #fff;
       color: var(--ink);
-      border-radius: 7px;
+      border-radius: 6px;
       padding: 8px 14px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    button:hover, .file-btn:hover { background: #f9fafb; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.primary:hover { background: var(--accent-hover); }
-    button.demo-btn { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:hover, .file-btn:hover { background: #f9fafb; border-color: #9ca3af; }
+    button.primary {
+      background: var(--btn);
+      border-color: var(--btn);
+      color: #fff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--btn-hover); }
+    button.link-btn {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 12.5px;
+    }
+    button.link-btn:hover { color: var(--ink); background: transparent; border-color: transparent; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
-    @media (max-width: 720px) { .tabs { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .tabs { grid-template-columns: 1fr; } }
     .tab {
-      border: 1.5px solid var(--line);
-      border-radius: 8px;
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 7px;
       padding: 10px 12px;
-      background: #fafafa;
-      cursor: pointer;
+      background: var(--soft);
       text-align: left;
-      transition: all 0.15s;
     }
-    .tab.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .tab strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 3px; }
-    .tab.active strong { color: var(--accent); }
-    .tab span { font-size: 12px; color: var(--muted); line-height: 1.45; display: block; font-weight: 400; }
+    .tab.active { border-color: var(--ink); background: #fff; }
+    .tab strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 2px; }
+    .tab span { display: block; font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.45; }
     .presets {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
       margin-bottom: 14px;
       align-items: center;
-    }
-    .presets-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
-    .preset-chip {
-      padding: 5px 10px;
       font-size: 12px;
-      font-weight: 500;
+      color: var(--muted);
+    }
+    .chip {
+      padding: 4px 10px;
+      font-size: 12px;
       border-radius: 999px;
       background: #f3f4f6;
       border: 1px solid #e5e7eb;
+      color: var(--text);
     }
-    .preset-chip:hover { background: #e5e7eb; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 12px;
     }
-    label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    label { display: block; font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
     input[type="text"], input[type="number"], select {
       width: 100%;
       border: 1px solid #d1d5db;
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 7px 10px;
       font-size: 13px;
       color: var(--ink);
       background: #fff;
     }
+    input:focus, select:focus { outline: none; border-color: var(--ink); }
     .hidden { display: none !important; }
-    .checks { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 13px; color: #374151; }
-    .checks label { display: flex; align-items: center; gap: 6px; font-weight: 500; margin: 0; cursor: pointer; }
-    .tip {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 7px;
-      background: var(--warn-bg);
-      color: var(--warn);
-      font-size: 12.5px;
-      line-height: 1.65;
-    }
+    .checks { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 12.5px; color: var(--text); }
+    .checks label { display: flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
     .bar {
       display: flex;
       justify-content: space-between;
@@ -196,117 +168,128 @@
       margin-bottom: 10px;
     }
     .stats { font-size: 13px; color: var(--muted); }
+    .mode-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
       text-align: left;
       padding: 9px 10px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid #f1f1ec;
       word-break: break-all;
     }
-    th { background: #f9fafb; font-weight: 600; color: #374151; }
-    .old { color: #6b7280; font-family: Consolas, Menlo, monospace; font-size: 12.5px; }
-    .new { color: #0f766e; font-weight: 600; font-family: Consolas, Menlo, monospace; font-size: 12.5px; }
+    th { background: var(--soft); font-weight: 600; color: var(--text); font-size: 12.5px; border-bottom: 1px solid var(--line); }
+    .old { color: var(--muted); font-family: Consolas, Menlo, monospace; font-size: 12.5px; }
+    .new { color: var(--ok); font-weight: 600; font-family: Consolas, Menlo, monospace; font-size: 12.5px; }
     .dup { color: var(--danger); font-weight: 600; }
-    .empty { text-align: center; color: var(--muted); padding: 26px 0; font-size: 13px; }
-    .status { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--accent); }
+    .empty { text-align: center; color: #9ca3af; padding: 28px 0; font-size: 13px; }
+    .status { margin-top: 12px; font-size: 13px; color: var(--ok); }
     .status.err { color: var(--danger); }
-    footer { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 16px; }
+    details {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px solid #f1f1ec;
+      padding-top: 10px;
+    }
+    summary { cursor: pointer; color: var(--text); }
+    footer { text-align: center; font-size: 12px; color: #9ca3af; margin-top: 18px; }
   </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <div class="topbar">
     <div>
-      <h1>离线批量改名小工具</h1>
-      <p class="sub">不管原名是纯数字、英文乱码还是“微信图片”，都能统一改干净。纯本地运行，不联网、不上传。</p>
+      <h1>批量改名工具</h1>
+      <p class="sub">文件只在当前浏览器里处理，不会上传到任何服务器。</p>
     </div>
-    <span class="badge">左庶长 · 单文件版</span>
-  </header>
-
-  <div class="steps">
-    <div class="step-box"><span class="step-num">1</span><strong>选文件</strong>：选文件夹（Chrome/Edge 可直接原地改），或先点「加载示例」看效果。</div>
-    <div class="step-box"><span class="step-num">2</span><strong>选改名模式</strong>：纯数字/乱码文件选「<strong>全部重新编号</strong>」，不用傻傻去替换文字。</div>
-    <div class="step-box"><span class="step-num">3</span><strong>预览再改</strong>：下面表格实时显示改前→改后，确认无误再点改名，还能下载还原脚本。</div>
+    <a href="./index.html">← 返回工具列表</a>
   </div>
 
   <div class="card">
-    <div class="card-title">
-      <span>第 1 步：把文件放进来（此时不会修改任何文件）</span>
-      <button class="demo-btn" id="btnDemo">加载示例文件先体验一下</button>
+    <div class="card-head">
+      <span>1. 放入文件</span>
+      <button type="button" class="link-btn" id="btnDemo">加载示例文件试试</button>
     </div>
     <div class="dropzone" id="dropzone">
-      <div style="font-size: 13.5px; font-weight: 600;">拖一堆文件到这里，或者点下面按钮选择</div>
-      <div style="font-size: 12px; color: #6b7280; margin-top: 5px;">放心，选完只是显示预览列表，点「确认改名」之前硬盘里的文件一个字都不会动。</div>
+      <div class="drop-title">把文件拖到这里，或者点下面按钮选择</div>
+      <div class="drop-hint">「选文件夹」可直接原地改名（支持撤回）；「选文件 / 拖入」会帮你打包下载改好名的 ZIP。</div>
       <div class="btn-row">
-        <button class="primary" id="btnPickDir">选择文件夹（推荐：直接原地改名）</button>
-        <label class="file-btn" for="fileInput" style="margin:0;">只选文件（生成 Windows 改名脚本）</label>
+        <button type="button" class="primary" id="btnPickDir">选择文件夹（直接原地改）</button>
+        <label class="file-btn" for="fileInput" style="margin:0;">选择文件 / 拖入（打包下载）</label>
         <input id="fileInput" type="file" multiple hidden />
-        <button id="btnClear">清空</button>
+        <button type="button" id="btnClear">清空</button>
       </div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title"><span>第 2 步：选一种改名方式（不用自己写规则）</span></div>
+    <div class="card-head"><span>2. 设置新文件名</span></div>
 
     <div class="tabs">
       <button type="button" class="tab active" data-mode="renumber">
-        <strong>模式 1：全部重新编号（最推荐）</strong>
-        <span>专治 <code>123456.jpg</code>、<code>IMG_9821</code>、乱码和纯数字！不管原名是什么，直接统一改成「新名字_001」。</span>
+        <strong>全部重新编号</strong>
+        <span>纯数字、IMG_ 开头或乱码，直接改成「前缀_001」</span>
       </button>
       <button type="button" class="tab" data-mode="edit">
-        <strong>模式 2：保留原名微调</strong>
-        <span>原名本身有中文内容不想丢，只想统一加个前缀/后缀，或者批量删掉/替换某段固定文字。</span>
+        <strong>保留原名微调</strong>
+        <span>在原名上加前缀/后缀，或替换、删掉某段文字</span>
       </button>
       <button type="button" class="tab" data-mode="clean">
-        <strong>模式 3：一键洗掉数字/英文乱码</strong>
-        <span>自动删掉原名里的纯数字、下划线乱码、括号序号，再统一加上你要的前缀和编号。</span>
+        <strong>清理数字和英文</strong>
+        <span>尽量留原名里的中文词，去掉杂乱字母数字再编号</span>
       </button>
     </div>
 
     <div class="presets">
-      <span class="presets-label">常见场景一键套用：</span>
-      <button type="button" class="preset-chip" data-preset="reimburse">🧾 报销发票_001</button>
-      <button type="button" class="preset-chip" data-preset="photo">📷 杭州行_001</button>
-      <button type="button" class="preset-chip" data-preset="wechat">🧹 删掉“微信图片_”</button>
-      <button type="button" class="preset-chip" data-preset="cleanseq">✨ 清掉纯数字/乱码</button>
+      <span>常用：</span>
+      <button type="button" class="chip" data-preset="reimburse">报销_001</button>
+      <button type="button" class="chip" data-preset="photo">照片_001（按时间）</button>
+      <button type="button" class="chip" data-preset="wechat">去掉“微信图片_”</button>
+      <button type="button" class="chip" data-preset="cleanseq">清理乱码</button>
     </div>
 
     <div class="grid">
       <div>
-        <label id="prefixLabel">新名字（前缀）</label>
+        <label id="prefixLabel">前缀</label>
         <input type="text" id="prefix" value="2026年12月报销" placeholder="例如：2026年12月报销" />
       </div>
       <div class="mode-edit hidden">
-        <label>查找文字（原名里要改的部分）</label>
+        <label>查找文字</label>
         <input type="text" id="findText" placeholder="例如：微信图片_" />
       </div>
       <div class="mode-edit hidden">
-        <label>替换成（留空=直接删掉）</label>
-        <input type="text" id="replaceText" placeholder="留空表示删掉上面那串" />
+        <label>替换成（留空为删除）</label>
+        <input type="text" id="replaceText" placeholder="留空表示删掉" />
       </div>
       <div>
-        <label>后缀（可不填，加在扩展名前）</label>
-        <input type="text" id="suffix" placeholder="例如：_已核对" />
+        <label>后缀（选填）</label>
+        <input type="text" id="suffix" placeholder="加在扩展名前" />
       </div>
       <div>
-        <label>排序方式（决定谁是 001）</label>
+        <label>排序</label>
         <select id="sortMode">
-          <option value="name">按原文件名顺序</option>
-          <option value="time">按修改/拍摄时间（旧→新）</option>
+          <option value="name">按原文件名</option>
+          <option value="time">按修改时间（旧→新）</option>
           <option value="size">按文件大小（小→大）</option>
         </select>
       </div>
       <div>
-        <label>编号起始值</label>
+        <label>起始编号</label>
         <input type="number" id="startNum" value="1" min="0" />
       </div>
       <div>
         <label>编号位数</label>
         <select id="padLen">
-          <option value="2">2 位（01, 02...）</option>
-          <option value="3" selected>3 位（001, 002...）</option>
-          <option value="4">4 位（0001, 0002...）</option>
+          <option value="2">2 位（01）</option>
+          <option value="3" selected>3 位（001）</option>
+          <option value="4">4 位（0001）</option>
         </select>
       </div>
       <div>
@@ -316,63 +299,64 @@
     </div>
 
     <div class="checks">
-      <label class="mode-edit hidden"><input type="checkbox" id="useSeq" checked /> 顺便加上编号</label>
-      <label><input type="checkbox" id="keepExt" checked /> 保留原扩展名（.jpg / .pdf 等，别关）</label>
-    </div>
-
-    <div class="tip" id="modeTip">
-      <strong>遇到纯数字或乱码文件（如 <code>839201.jpg</code>、<code>a8f3k2.pdf</code>）怎么办？</strong><br />
-      直接用默认的「<strong>模式 1：全部重新编号</strong>」，不用管原来叫什么，填个“新名字”（比如 <code>报销</code>），全部都会整齐变成 <code>报销_001.jpg</code>、<code>报销_002.pdf</code>。
+      <label class="mode-edit hidden"><input type="checkbox" id="useSeq" checked /> 加上编号</label>
+      <label><input type="checkbox" id="keepExt" checked /> 保留原扩展名（.jpg / .pdf 等）</label>
     </div>
   </div>
 
   <div class="card">
     <div class="bar">
-      <div class="stats" id="stats">还没选文件（0 个）</div>
+      <div class="stats" id="stats">未选择文件</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <button id="btnUndoDirect" disabled>↩ 一键撤回刚才的改名</button>
-        <button class="primary" id="btnApply" disabled>第 3 步：确认原地改名</button>
+        <button type="button" id="btnUndoDirect" class="hidden" disabled>撤回上次改名</button>
+        <button type="button" class="primary" id="btnMainAction" disabled>3. 确认改名</button>
       </div>
     </div>
-    <details style="font-size:12px; color:#6b7280; background:#f9fafb; border:1px solid #e5e7eb; border-radius:6px; padding:8px 12px; margin-bottom:10px; line-height:1.6;">
-      <summary style="cursor:pointer; font-weight:600; color:#374151;">备用方案（仅 Safari / 老浏览器无法原地改名时点开）</summary>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-        <button id="btnCopyCmd" disabled>复制改名命令（不弹拦截）</button>
-        <button id="btnScript" disabled>下载脚本 (.bat)</button>
-        <button id="btnUndo" disabled>下载还原脚本 (.bat)</button>
-      </div>
-      <div style="margin-top:6px;">
-        推荐直接用 Chrome / Edge 点上面的「选择文件夹 → 确认原地改名」，全程不用下载任何脚本，也不会触发 Windows 拦截。
-      </div>
-    </details>
+
+    <div class="mode-note" id="modeNote">
+      放入文件后会在这里显示改名前后预览，确认没问题再点右上角按钮。
+    </div>
+
     <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
-            <th style="width:48px;">#</th>
+            <th style="width:44px;">#</th>
             <th>原文件名</th>
             <th>改后预览</th>
-            <th style="width:86px;">状态</th>
+            <th style="width:70px;">状态</th>
           </tr>
         </thead>
         <tbody id="tbody">
-          <tr><td colspan="4" class="empty">点上方「加载示例文件先体验一下」，或者直接选你的文件夹</td></tr>
+          <tr><td colspan="4" class="empty">还没有文件，先在上面选文件夹或拖入文件</td></tr>
         </tbody>
       </table>
     </div>
     <div class="status" id="status"></div>
+
+    <details>
+      <summary>老浏览器 / 命令行备用方案（一般用不到）</summary>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button type="button" id="btnCopyCmd" disabled>复制 Windows 改名命令</button>
+        <button type="button" id="btnScript" disabled>下载脚本 (.bat)</button>
+        <button type="button" id="btnUndo" disabled>下载还原脚本 (.bat)</button>
+      </div>
+      <div style="margin-top:6px;">
+        拖入文件时，直接点上面的「打包下载改好名的 ZIP」最省事，不会弹出任何系统拦截。
+      </div>
+    </details>
   </div>
 
-  <footer>纯前端单文件 HTML · 断网也能用 · 你选的任何文件都不会离开你的电脑</footer>
+  <footer>纯前端运行，零上传 · 公众号：左庶长</footer>
 </div>
 
 <script>
+  // entries: { name, file?, handle?, size, lastModified }
   let entries = [];
   let dirHandle = null;
   let lastUndoPairs = [];
-  let canDirectRename = false;
+  let sourceMode = 'none'; // 'none' | 'demo' | 'dir' | 'files'
   let currentMode = 'renumber';
-  let isDemo = false;
 
   const $ = (id) => document.getElementById(id);
 
@@ -385,6 +369,93 @@
     { name: 'temp_final_2.jpg', size: 189000, lastModified: 1735000600000 }
   ];
 
+  // 零依赖纯 JS 无压缩 ZIP 打包器（STORE 模式，兼容 Windows / Mac 中文文件名）
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function makeZipBlob(files) {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const f of files) {
+      const nameBytes = enc.encode(f.name);
+      const data = f.data;
+      const crc = crc32(data);
+
+      // Local file header (30 bytes + name)
+      const lh = new ArrayBuffer(30 + nameBytes.length);
+      const lv = new DataView(lh);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+      lv.setUint16(8, 0, true);      // STORE (no compression)
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0x21, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      new Uint8Array(lh, 30).set(nameBytes);
+
+      localParts.push(new Uint8Array(lh), data);
+
+      // Central directory header (46 bytes + name)
+      const ch = new ArrayBuffer(46 + nameBytes.length);
+      const cv = new DataView(ch);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x21, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      new Uint8Array(ch, 46).set(nameBytes);
+
+      centralParts.push(new Uint8Array(ch));
+      offset += lh.byteLength + data.length;
+    }
+
+    const centralSize = centralParts.reduce((s, b) => s + b.byteLength, 0);
+    const end = new ArrayBuffer(22);
+    const ev = new DataView(end);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, new Uint8Array(end)], { type: 'application/zip' });
+  }
+
   function splitExt(filename) {
     const idx = filename.lastIndexOf('.');
     if (idx <= 0) return { base: filename, ext: '' };
@@ -395,25 +466,21 @@
     return name.replace(/[\\/:*?"<>|]/g, '_').trim();
   }
 
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function setStatus(msg, isErr = false) {
+    const el = $('status');
+    el.textContent = msg;
+    el.className = 'status' + (isErr ? ' err' : '');
+  }
+
   function setMode(mode) {
     currentMode = mode;
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mode === mode);
-    });
-    const showEdit = mode === 'edit';
-    document.querySelectorAll('.mode-edit').forEach(el => {
-      el.classList.toggle('hidden', !showEdit);
-    });
-    if (mode === 'renumber') {
-      $('prefixLabel').textContent = '新名字（前缀）';
-      $('modeTip').innerHTML = '<strong>模式 1（最省心）：</strong>不管原名是纯数字、英文乱码还是“微信图片”，直接丢弃原名，全部整齐改成 <code>新名字_001</code>、<code>新名字_002</code>。';
-    } else if (mode === 'edit') {
-      $('prefixLabel').textContent = '前缀（加在原名前面，可不填）';
-      $('modeTip').innerHTML = '<strong>模式 2（微调原名）：</strong>适合原名里已经写了有用信息（如“张三合同.pdf”）。可以只加前缀/后缀，也可以填“查找文字”批量替换或删掉。';
-    } else {
-      $('prefixLabel').textContent = '补充前缀（可不填）';
-      $('modeTip').innerHTML = '<strong>模式 3（清理乱码）：</strong>自动删掉原名里的长串数字、纯英文字母串、多余括号和下划线，尽量只留中文词再补编号；如果原名全都是数字或英文，会自动只保留「前缀+编号」。';
-    }
+    document.querySelectorAll('.tab').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === mode));
+    document.querySelectorAll('.mode-edit').forEach(el => el.classList.toggle('hidden', mode !== 'edit'));
+    $('prefixLabel').textContent = mode === 'renumber' ? '新前缀' : (mode === 'edit' ? '前缀（选填）' : '补充前缀（选填）');
     render();
   }
 
@@ -450,13 +517,12 @@
         parts.push(num);
         if (suffix) parts.push(suffix);
       } else if (currentMode === 'edit') {
-        const editedBase = findText ? base.split(findText).join(replaceText) : base;
+        const edited = findText ? base.split(findText).join(replaceText) : base;
         if (prefix) parts.push(prefix);
-        if (editedBase) parts.push(editedBase);
+        if (edited) parts.push(edited);
         if (useSeq) parts.push(num);
         if (suffix) parts.push(suffix);
       } else {
-        // 模式 3：自动洗掉数字/英文乱码/括号，尽量保留中文词
         const cleaned = base
           .replace(/[a-zA-Z0-9]+/g, ' ')
           .replace(/[()（）\[\]【】_\-\s]+/g, ' ')
@@ -488,100 +554,96 @@
     const plan = buildPlan();
     const dupCount = plan.filter(p => p.duplicate).length;
     const changedCount = plan.filter(p => p.changed).length;
+    const mainBtn = $('btnMainAction');
+    const undoBtn = $('btnUndoDirect');
 
     if (!plan.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="empty">点上方「加载示例文件先体验一下」，或者直接选你的文件夹</td></tr>';
-      $('stats').textContent = '还没选文件（0 个）';
-      $('btnApply').disabled = true;
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">还没有文件，先在上面选文件夹或拖入文件</td></tr>';
+      $('stats').textContent = '未选择文件';
+      $('modeNote').textContent = '放入文件后会在这里显示改名前后预览，确认没问题再点右上角按钮。';
+      mainBtn.textContent = '3. 确认改名';
+      mainBtn.disabled = true;
+      undoBtn.classList.add('hidden');
       $('btnScript').disabled = true;
       $('btnCopyCmd').disabled = true;
       return;
     }
 
-    $('stats').textContent = `共 ${plan.length} 个文件${isDemo ? '（示例预览）' : ''} · 将修改 ${changedCount} 个` + (dupCount ? ` · ⚠ 有 ${dupCount} 个重名` : '');
-    $('btnScript').disabled = isDemo || dupCount > 0;
-    $('btnCopyCmd').disabled = isDemo || dupCount > 0 || changedCount === 0;
-    $('btnApply').disabled = isDemo || !canDirectRename || dupCount > 0 || changedCount === 0;
+    $('stats').textContent = `共 ${plan.length} 个文件${sourceMode === 'demo' ? '（示例）' : ''} · 待修改 ${changedCount} 个` + (dupCount ? ` · 有 ${dupCount} 个重名` : '');
+
+    if (sourceMode === 'dir') {
+      mainBtn.textContent = '确认原地改名';
+      mainBtn.disabled = dupCount > 0 || changedCount === 0;
+      undoBtn.classList.remove('hidden');
+      undoBtn.disabled = lastUndoPairs.length === 0;
+      $('modeNote').textContent = '当前是「文件夹原地改名」模式：点击右上角按钮会直接修改你电脑里该文件夹的文件名，改完可一键撤回。';
+    } else if (sourceMode === 'files') {
+      mainBtn.textContent = '打包下载改名后的文件 (.zip)';
+      mainBtn.disabled = dupCount > 0;
+      undoBtn.classList.add('hidden');
+      $('modeNote').textContent = '因为是拖入 / 单选的文件，浏览器不允许直接改硬盘原文件。点右上角按钮会把改好名的文件打包成 ZIP 下载下来，解压即用，原文件不动。想直接原地改名，点上面的「选择文件夹」。';
+    } else {
+      mainBtn.textContent = '示例预览（选自己文件后可改）';
+      mainBtn.disabled = true;
+      undoBtn.classList.add('hidden');
+      $('modeNote').textContent = '当前加载的是 6 个示例文件，切换上方模式可以看到不同效果。';
+    }
+
+    $('btnScript').disabled = sourceMode === 'demo' || dupCount > 0;
+    $('btnCopyCmd').disabled = sourceMode === 'demo' || dupCount > 0 || changedCount === 0;
 
     tbody.innerHTML = plan.map((p, idx) => `
       <tr>
         <td>${idx + 1}</td>
         <td class="old">${escapeHtml(p.oldName)}</td>
         <td class="${p.duplicate ? 'dup' : 'new'}">${escapeHtml(p.newName)}</td>
-        <td>${p.duplicate ? '<span class="dup">重名!</span>' : (p.changed ? '待改' : '不变')}</td>
+        <td>${p.duplicate ? '<span class="dup">重名</span>' : (p.changed ? '待改' : '不变')}</td>
       </tr>
     `).join('');
   }
 
-  function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-
-  function setStatus(msg, isErr = false) {
-    const el = $('status');
-    el.textContent = msg;
-    el.className = 'status' + (isErr ? ' err' : '');
-  }
-
-  function downloadBat(filename, lines) {
-    const content = '@echo off\r\nchcp 65001 >nul\r\n' + lines.join('\r\n') + '\r\necho 完成！按任意键退出...\r\npause >nul\r\n';
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  function downloadBlob(blob, filename) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = filename;
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  function downloadBat(filename, lines) {
+    const content = '@echo off\r\nchcp 65001 >nul\r\n' + lines.join('\r\n') + '\r\necho 完成！按任意键退出...\r\npause >nul\r\n';
+    downloadBlob(new Blob([content], { type: 'text/plain;charset=utf-8' }), filename);
   }
 
   function makeRenameBatLines(pairs) {
     return pairs.filter(p => p.oldName !== p.newName).map(p => `ren "${p.oldName}" "${p.newName}"`);
   }
 
-  document.querySelectorAll('.tab').forEach(btn => {
-    btn.addEventListener('click', () => setMode(btn.dataset.mode));
-  });
+  document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
 
-  document.querySelectorAll('.preset-chip').forEach(btn => {
+  document.querySelectorAll('.chip').forEach(btn => {
     btn.addEventListener('click', () => {
       const p = btn.dataset.preset;
-      if (p === 'reimburse') {
-        $('prefix').value = '2026年12月报销';
-        $('suffix').value = '';
-        $('sep').value = '_';
-        setMode('renumber');
-      } else if (p === 'photo') {
-        $('prefix').value = '杭州行';
-        $('suffix').value = '';
-        $('sortMode').value = 'time';
-        setMode('renumber');
-      } else if (p === 'wechat') {
-        $('prefix').value = '';
-        $('findText').value = '微信图片_';
-        $('replaceText').value = '';
-        $('suffix').value = '';
-        $('useSeq').checked = false;
-        setMode('edit');
-      } else if (p === 'cleanseq') {
-        $('prefix').value = '整理';
-        $('suffix').value = '';
-        setMode('clean');
-      }
-      setStatus('已套用预设，直接看下面预览表效果。');
+      if (p === 'reimburse') { $('prefix').value = '2026年12月报销'; $('suffix').value = ''; $('sep').value = '_'; setMode('renumber'); }
+      else if (p === 'photo') { $('prefix').value = '照片'; $('suffix').value = ''; $('sortMode').value = 'time'; setMode('renumber'); }
+      else if (p === 'wechat') { $('prefix').value = ''; $('findText').value = '微信图片_'; $('replaceText').value = ''; $('suffix').value = ''; $('useSeq').checked = false; setMode('edit'); }
+      else if (p === 'cleanseq') { $('prefix').value = '整理'; $('suffix').value = ''; setMode('clean'); }
+      setStatus('');
     });
   });
 
   $('btnDemo').addEventListener('click', () => {
     entries = [...DEMO_FILES];
-    isDemo = true;
-    canDirectRename = false;
+    sourceMode = 'demo';
     dirHandle = null;
-    setStatus('已加载 6 个乱七八糟的示例文件！点点上面的「模式 1 / 2 / 3」感受一下效果（不会碰你电脑真文件）。');
+    lastUndoPairs = [];
+    setStatus('已加载示例文件，切换上方三种模式即可预览。');
     render();
   });
 
   $('btnPickDir').addEventListener('click', async () => {
     if (!window.showDirectoryPicker) {
-      setStatus('当前浏览器不支持直接改文件夹，请改用「只选文件」生成一键脚本，或换 Chrome / Edge。', true);
+      setStatus('当前浏览器不支持直接改文件夹，请改用「选择文件 / 拖入」打包下载 ZIP。', true);
       return;
     }
     try {
@@ -594,65 +656,107 @@
         }
       }
       entries = list;
-      isDemo = false;
-      canDirectRename = true;
-      setStatus(`已读取文件夹「${dirHandle.name}」里的 ${list.length} 个文件（还没改，先看预览）。`);
+      sourceMode = 'dir';
+      lastUndoPairs = [];
+      setStatus(`已读取「${dirHandle.name}」里的 ${list.length} 个文件，确认预览后点「确认原地改名」。`);
       render();
     } catch (err) {
       if (err.name !== 'AbortError') setStatus('读取失败：' + err.message, true);
     }
   });
 
-  $('fileInput').addEventListener('change', (e) => {
-    const files = [...e.target.files];
-    entries = files.map(f => ({ name: f.name, size: f.size, lastModified: f.lastModified }));
-    isDemo = false;
-    canDirectRename = false;
+  function loadPickedFiles(fileList) {
+    const files = [...fileList];
+    if (!files.length) return;
+    entries = files.map(f => ({ name: f.name, file: f, size: f.size, lastModified: f.lastModified }));
+    sourceMode = 'files';
     dirHandle = null;
-    setStatus(`已载入 ${files.length} 个文件。调整规则后点「下载 Windows 一键改名脚本」放进同文件夹双击运行。`);
+    lastUndoPairs = [];
+    setStatus(`已载入 ${files.length} 个文件，点右上角「打包下载改名后的文件 (.zip)」即可保存。`);
     render();
-  });
+  }
+
+  $('fileInput').addEventListener('change', e => loadPickedFiles(e.target.files));
 
   const dz = $('dropzone');
   dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
   dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
-  dz.addEventListener('drop', e => {
-    e.preventDefault();
-    dz.classList.remove('drag');
-    const files = [...e.dataTransfer.files];
-    if (!files.length) return;
-    entries = files.map(f => ({ name: f.name, size: f.size, lastModified: f.lastModified }));
-    isDemo = false;
-    canDirectRename = false;
-    dirHandle = null;
-    setStatus(`已拖入 ${files.length} 个文件（生成脚本模式）。点右侧下载 .bat 放到同文件夹双击即可。`);
-    render();
-  });
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); loadPickedFiles(e.dataTransfer.files); });
 
   $('btnClear').addEventListener('click', () => {
     entries = [];
-    isDemo = false;
+    sourceMode = 'none';
     dirHandle = null;
-    canDirectRename = false;
     lastUndoPairs = [];
-    $('btnUndo').disabled = true;
-    $('btnUndoDirect').disabled = true;
     $('fileInput').value = '';
     setStatus('');
     render();
   });
 
+  $('btnMainAction').addEventListener('click', async () => {
+    if (sourceMode === 'files') {
+      const plan = buildPlan();
+      try {
+        setStatus('正在本地打包 ZIP...');
+        const packed = [];
+        for (const p of plan) {
+          const buf = await p.item.file.arrayBuffer();
+          packed.push({ name: p.newName, data: new Uint8Array(buf) });
+        }
+        const blob = makeZipBlob(packed);
+        downloadBlob(blob, '已改名文件.zip');
+        setStatus(`打包完成，共 ${packed.length} 个文件，已下载「已改名文件.zip」。原文件未被改动。`);
+      } catch (err) {
+        setStatus('打包失败：' + err.message, true);
+      }
+      return;
+    }
+
+    if (sourceMode === 'dir' && dirHandle) {
+      const plan = buildPlan().filter(p => p.changed);
+      if (!confirm(`确定直接修改这 ${plan.length} 个文件的名字吗？改完可以点「撤回上次改名」。`)) return;
+      const done = [];
+      try {
+        for (const p of plan) {
+          if (typeof p.item.handle.move === 'function') {
+            await p.item.handle.move(p.newName);
+          } else {
+            const file = await p.item.handle.getFile();
+            const newHandle = await dirHandle.getFileHandle(p.newName, { create: true });
+            const writable = await newHandle.createWritable();
+            await writable.write(file);
+            await writable.close();
+            await dirHandle.removeEntry(p.oldName);
+          }
+          done.push({ oldName: p.newName, newName: p.oldName });
+        }
+        lastUndoPairs = done;
+        $('btnUndo').disabled = false;
+        const refreshed = [];
+        for await (const [name, handle] of dirHandle.entries()) {
+          if (handle.kind === 'file') {
+            const f = await handle.getFile();
+            refreshed.push({ name, handle, size: f.size, lastModified: f.lastModified });
+          }
+        }
+        entries = refreshed;
+        setStatus(`已完成，修改了 ${done.length} 个文件。如需恢复，点旁边的「撤回上次改名」。`);
+        render();
+      } catch (err) {
+        setStatus('改名中途出错：' + err.message + `（已完成 ${done.length} 个）`, true);
+      }
+    }
+  });
+
   $('btnUndoDirect').addEventListener('click', async () => {
     if (!dirHandle || !lastUndoPairs.length) return;
-    if (!confirm(`确定要把刚才改过的 ${lastUndoPairs.length} 个文件全部撤回成原名吗？`)) return;
+    if (!confirm(`确定把刚才改过的 ${lastUndoPairs.length} 个文件全部撤回成原名吗？`)) return;
     let count = 0;
     try {
-      const handleMap = new Map();
-      for await (const [name, handle] of dirHandle.entries()) {
-        if (handle.kind === 'file') handleMap.set(name, handle);
-      }
+      const map = new Map();
+      for await (const [name, handle] of dirHandle.entries()) if (handle.kind === 'file') map.set(name, handle);
       for (const p of lastUndoPairs) {
-        const h = handleMap.get(p.oldName);
+        const h = map.get(p.oldName);
         if (!h) continue;
         if (typeof h.move === 'function') {
           await h.move(p.newName);
@@ -667,8 +771,6 @@
         count++;
       }
       lastUndoPairs = [];
-      $('btnUndoDirect').disabled = true;
-      $('btnUndo').disabled = true;
       const refreshed = [];
       for await (const [name, handle] of dirHandle.entries()) {
         if (handle.kind === 'file') {
@@ -677,79 +779,34 @@
         }
       }
       entries = refreshed;
-      setStatus(`已撤回 ${count} 个文件，全部恢复原名。`);
+      setStatus(`已撤回 ${count} 个文件，恢复原名。`);
       render();
     } catch (err) {
-      setStatus('撤回中途出错：' + err.message, true);
+      setStatus('撤回失败：' + err.message, true);
     }
   });
 
   $('btnCopyCmd').addEventListener('click', async () => {
     const plan = buildPlan();
-    const lines = makeRenameBatLines(plan);
-    const cmd = 'chcp 65001 >nul && ' + lines.join(' && ');
+    const cmd = 'chcp 65001 >nul && ' + makeRenameBatLines(plan).join(' && ');
     try {
       await navigator.clipboard.writeText(cmd);
-      lastUndoPairs = plan.map(p => ({ oldName: p.newName, newName: p.oldName }));
-      $('btnUndo').disabled = false;
-      setStatus('已复制改名命令！打开文件所在文件夹，点上方地址栏输入 cmd 回车，按 Ctrl+V 回车即可（不会被安全中心拦截）。');
+      setStatus('已复制改名命令，在文件夹地址栏输入 cmd 回车后 Ctrl+V 即可。');
     } catch (e) {
-      prompt('复制失败，请手动全选复制以下命令：', cmd);
+      prompt('请手动复制以下命令：', cmd);
     }
   });
 
   $('btnScript').addEventListener('click', () => {
     const plan = buildPlan();
-    const lines = makeRenameBatLines(plan);
     lastUndoPairs = plan.map(p => ({ oldName: p.newName, newName: p.oldName }));
     $('btnUndo').disabled = false;
-    downloadBat('一键批量改名.bat', lines);
-    setStatus('已下载「一键批量改名.bat」。若双击提示被安全设置阻止，右键该文件→属性→勾选「解除锁定」，或改点「复制改名命令」。');
+    downloadBat('一键批量改名.bat', makeRenameBatLines(plan));
   });
 
   $('btnUndo').addEventListener('click', () => {
     if (!lastUndoPairs.length) return;
     downloadBat('一键还原文件名.bat', makeRenameBatLines(lastUndoPairs));
-    setStatus('已下载「一键还原文件名.bat」，放到同一文件夹双击即可全部恢复原样。');
-  });
-
-  $('btnApply').addEventListener('click', async () => {
-    if (isDemo || !dirHandle || !canDirectRename) return;
-    const plan = buildPlan().filter(p => p.changed);
-    if (!confirm(`确定要把这 ${plan.length} 个文件直接改名吗？\n建议改完顺手点一下「下载还原脚本」留个后悔药。`)) return;
-
-    const done = [];
-    try {
-      for (const p of plan) {
-        if (typeof p.item.handle.move === 'function') {
-          await p.item.handle.move(p.newName);
-        } else {
-          const file = await p.item.handle.getFile();
-          const newHandle = await dirHandle.getFileHandle(p.newName, { create: true });
-          const writable = await newHandle.createWritable();
-          await writable.write(file);
-          await writable.close();
-          await dirHandle.removeEntry(p.oldName);
-        }
-        done.push({ oldName: p.newName, newName: p.oldName });
-      }
-      lastUndoPairs = done;
-      $('btnUndo').disabled = false;
-      $('btnUndoDirect').disabled = false;
-
-      const refreshed = [];
-      for await (const [name, handle] of dirHandle.entries()) {
-        if (handle.kind === 'file') {
-          const f = await handle.getFile();
-          refreshed.push({ name, handle, size: f.size, lastModified: f.lastModified });
-        }
-      }
-      entries = refreshed;
-      setStatus(`搞定！已改好 ${done.length} 个文件。不放心的话点一下「下载还原脚本」存着。`);
-      render();
-    } catch (err) {
-      setStatus('改名中途出错：' + err.message + `（已完成 ${done.length} 个）`, true);
-    }
   });
 
   ['prefix', 'findText', 'replaceText', 'suffix', 'sortMode', 'startNum', 'padLen', 'sep', 'useSeq', 'keepExt']
